@@ -98,7 +98,7 @@ project.afterEvaluate {
 
                     def androidTestsData = fileTree(dir: "${buildDir}/outputs/code_coverage/${variantName}AndroidTest/connected/", includes: ["**/*.ec"])
                     executionData(files([
-                            "$buildDir/jacoco/${unitTestTask}.exec",
+                            "$buildDir/outputs/unit_test_code_coverage/${variantName}UnitTest/${unitTestTask}.exec",
                             androidTestsData
                     ]))
                 }

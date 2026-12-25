@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17 (Corretto)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: corretto
           java-version: '17'
@@ -32,7 +32,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: unit-test-coverage-report
-          path: Snooper/build/jacoco/testDebugUnitTest.exec
+          path: Snooper/build/outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec
           if-no-files-found: ignore
 
       - name: Archive compiled kotlin classes
@@ -50,7 +50,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17 (Corretto)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: corretto
           java-version: '17'
@@ -64,13 +64,12 @@ jobs:
   integration_test:
     name: Run Instrumentation Tests
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up JDK 17 (Corretto)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: corretto
           java-version: '17'
@@ -110,7 +109,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17 (Corretto)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: corretto
           java-version: '17'
