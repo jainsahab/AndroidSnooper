@@ -24,6 +24,7 @@ local.properties
 
 # Log Files
 *.log
+*.hprof
 
 # Intellij
 *.iml

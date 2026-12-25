@@ -8,10 +8,10 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.os.Handler
 import android.os.HandlerThread
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
 
 import com.prateekj.snooper.infra.BackgroundManager
 import com.prateekj.snooper.infra.CurrentActivityManager
+import com.prateekj.snooper.infra.SnooperFlowEventBus
 import com.prateekj.snooper.networksnooper.activity.HttpCallListActivity
 import com.prateekj.snooper.networksnooper.database.SnooperRepo
 import com.prateekj.snooper.networksnooper.model.HttpCall
@@ -51,8 +51,7 @@ class AndroidSnooper private constructor() : BackgroundManager.Listener, Snooper
   }
 
   override fun endSnooperFlow() {
-    val intent = Intent(ACTION_END_SNOOPER_FLOW)
-    LocalBroadcastManager.getInstance(this@AndroidSnooper.context).sendBroadcast(intent)
+    SnooperFlowEventBus.notifyEndSnooperFlow()
   }
 
   private fun registerSensorListener() {
@@ -67,8 +66,6 @@ class AndroidSnooper private constructor() : BackgroundManager.Listener, Snooper
   }
 
   companion object {
-    const val ACTION_END_SNOOPER_FLOW = "com.snooper.END_SNOOPER_FLOW"
-
     @Volatile
     private var INSTANCE: AndroidSnooper? = null
 
