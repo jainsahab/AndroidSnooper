@@ -63,10 +63,10 @@ class HttpCallSearchActivityTest {
 
     activityRule.launchActivity(null)
 
-    onView(withId(R.id.search_src_text)).perform(typeText("eeeeeee"))
+    onView(withId(androidx.appcompat.R.id.search_src_text)).perform(typeText("eeeeeee"))
     onView(withText("No results found for 'eeeeeee'")).check(matches(isDisplayed()))
 
-    onView(withId(R.id.search_src_text)).perform(clearText(), typeText(".com"))
+    onView(withId(androidx.appcompat.R.id.search_src_text)).perform(clearText(), typeText(".com"))
     onView(withRecyclerView(R.id.list, 0)).check(
       matches(
         allOf<View>(
@@ -91,7 +91,7 @@ class HttpCallSearchActivityTest {
       )
     )
 
-    onView(withId(R.id.search_src_text)).perform(clearText(), typeText("facebook"))
+    onView(withId(androidx.appcompat.R.id.search_src_text)).perform(clearText(), typeText("facebook"))
     verifyClickActionOnListItem(0, facebookCallId)
 
     assertTrue(activityRule.activity.isFinishing)
