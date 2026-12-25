@@ -1,7 +1,7 @@
 apply plugin: 'jacoco'
 
 jacoco {
-    toolVersion = "0.8.6"
+    toolVersion = "0.8.12"
 }
 
 def excludes = [
@@ -78,9 +78,9 @@ project.afterEvaluate {
                     description = "Generate Jacoco coverage reports for the ${variantName.capitalize()} build"
 
                     reports {
-                        html.enabled = true
-                        xml.enabled = true
-                        csv.enabled = true
+                        html.required = true
+                        xml.required = true
+                        csv.required = true
                     }
 
                     def javaClasses = fileTree(dir: variant.javaCompileProvider.get().destinationDir,
@@ -117,9 +117,9 @@ project.afterEvaluate {
             description = "Generate Jacoco coverage reports on CI"
 
             reports {
-                html.enabled = true
-                xml.enabled = true
-                csv.enabled = true
+                html.required = true
+                xml.required = true
+                csv.required = true
             }
 
             def kotlinClasses = fileTree(dir: "${buildDir}/tmp/kotlin-classes/debug", excludes: excludes)

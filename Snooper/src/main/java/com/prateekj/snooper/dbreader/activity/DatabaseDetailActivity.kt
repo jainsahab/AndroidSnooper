@@ -28,8 +28,8 @@ class DatabaseDetailActivity : SnooperBaseActivity(), DbViewCallback, TableEvent
     binding = ActivityDbViewBinding.inflate(layoutInflater)
     setContentView(binding.root)
     initViews()
-    dbPath = intent.getStringExtra(DatabaseListActivity.DB_PATH)
-    val dbName = intent.getStringExtra(DB_NAME)
+    dbPath = intent.getStringExtra(DatabaseListActivity.DB_PATH) ?: ""
+    val dbName = intent.getStringExtra(DB_NAME) ?: ""
     val backgroundTaskExecutor = BackgroundTaskExecutor(this)
     databaseReader = DatabaseReader(this, backgroundTaskExecutor, DatabaseDataReader())
     databaseReader.fetchDbContent(this, dbPath, dbName)

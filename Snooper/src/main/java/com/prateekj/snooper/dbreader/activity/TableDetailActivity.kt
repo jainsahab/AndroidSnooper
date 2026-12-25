@@ -28,7 +28,7 @@ class TableDetailActivity : SnooperBaseActivity(), TableViewCallback {
     setContentView(binding.root)
     initViews()
     val tableName = intent.getStringExtra(TABLE_NAME)
-    val dbPath = intent.getStringExtra(DatabaseDetailActivity.DB_PATH)
+    val dbPath = intent.getStringExtra(DatabaseDetailActivity.DB_PATH) ?: ""
     val backgroundTaskExecutor = BackgroundTaskExecutor(this)
     databaseReader = DatabaseReader(this, backgroundTaskExecutor, DatabaseDataReader())
     databaseReader.fetchTableContent(this, dbPath, tableName!!)

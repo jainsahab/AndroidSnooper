@@ -105,7 +105,7 @@ class HttpCallActivity : SnooperBaseActivity(), HttpCallView {
   override fun copyToClipboard(data: String) {
     val clipboard = this.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     val clip = ClipData.newPlainText("Copied", data)
-    clipboard.primaryClip = clip
+    clipboard.setPrimaryClip(clip)
   }
 
   override fun shareData(logFilePath: String) {

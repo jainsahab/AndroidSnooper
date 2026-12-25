@@ -6,7 +6,7 @@ object Logger {
   private const val SNOOPER_DEBUGGER_TAG = "AndroidSnooper"
 
   fun d(tag: String, message: String?) {
-    Log.d(SNOOPER_DEBUGGER_TAG + tag, message)
+    Log.d(SNOOPER_DEBUGGER_TAG + tag, message ?: "")
   }
 
   fun e(tag: String, message: String?, exception: Throwable) {
@@ -14,6 +14,6 @@ object Logger {
   }
 
   fun e(tag: String, message: String?) {
-    Log.e(SNOOPER_DEBUGGER_TAG + tag, message)
+    Log.e(SNOOPER_DEBUGGER_TAG + tag, message ?: "")
   }
 }
