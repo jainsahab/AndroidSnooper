@@ -53,6 +53,7 @@ android {
     }
 
     testOptions {
+        targetSdk = rootProject.ext.targetSdkVersion
         unitTests.all {
             jacoco {
                 includeNoLocationClasses = true
