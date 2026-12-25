@@ -1,6 +1,5 @@
 package com.prateekj.snooper.networksnooper.activity
 
-import android.Manifest.permission.WRITE_EXTERNAL_STORAGE
 import android.app.Activity.RESULT_OK
 import android.app.Instrumentation
 import android.content.ClipboardManager
@@ -25,7 +24,6 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
-import androidx.test.rule.GrantPermissionRule
 import com.prateekj.snooper.R
 import com.prateekj.snooper.networksnooper.activity.HttpCallActivity.Companion.HTTP_CALL_ID
 import com.prateekj.snooper.networksnooper.database.SnooperRepo
@@ -48,9 +46,6 @@ import org.junit.Rule
 import org.junit.Test
 
 class HttpCallActivityTest {
-
-  @get:Rule
-  var grantPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(WRITE_EXTERNAL_STORAGE)
 
   @get:Rule
   var rule = DataResetRule()

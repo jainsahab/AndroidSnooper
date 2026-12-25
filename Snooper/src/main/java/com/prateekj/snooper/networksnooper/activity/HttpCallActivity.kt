@@ -1,6 +1,5 @@
 package com.prateekj.snooper.networksnooper.activity
 
-import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -21,7 +20,6 @@ import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayout.Tab
 import com.prateekj.snooper.R
 import com.prateekj.snooper.formatter.ResponseFormatterFactory
-import com.prateekj.snooper.infra.AppPermissionChecker
 import com.prateekj.snooper.infra.BackgroundTaskExecutor
 import com.prateekj.snooper.networksnooper.database.SnooperRepo
 import com.prateekj.snooper.networksnooper.fragment.HttpCallFragment
@@ -46,7 +44,7 @@ class HttpCallActivity : SnooperBaseActivity(), HttpCallView {
     setSupportActionBar(binding.toolbar)
     supportActionBar!!.setDisplayHomeAsUpEnabled(true)
     val httpCallId = intent.getLongExtra(HTTP_CALL_ID, 0)
-    val fileUtil = FileUtil()
+    val fileUtil = FileUtil(File(cacheDir, SNOOPER_LOGS_DIR))
     val repo = SnooperRepo(this)
     val backgroundTaskExecutor = BackgroundTaskExecutor(this)
     val dataCopyHelper =
@@ -126,18 +124,7 @@ class HttpCallActivity : SnooperBaseActivity(), HttpCallView {
   }
 
   private fun shareHttpCallData() {
-    appPermissionChecker.handlePermission(
-      Manifest.permission.WRITE_EXTERNAL_STORAGE,
-      WRITE_EXTERNAL_STORAGE_REQUEST_CODE,
-      object : AppPermissionChecker.PermissionRequestCallBack {
-        override fun permissionGranted() {
-          httpCallPresenter!!.shareHttpCallBody()
-        }
-
-        override fun permissionDenied() {
-          httpCallPresenter!!.onPermissionDenied()
-        }
-      })
+    httpCallPresenter!!.shareHttpCallBody()
   }
 
   override fun getResponseBodyFragment(): Fragment {
@@ -186,7 +173,7 @@ class HttpCallActivity : SnooperBaseActivity(), HttpCallView {
     const val REQUEST_MODE = 1
     const val RESPONSE_MODE = 2
     const val ERROR_MODE = 3
-    const val WRITE_EXTERNAL_STORAGE_REQUEST_CODE = 1
+    private const val SNOOPER_LOGS_DIR = "snooper_logs"
     private const val LOGFILE_MIME_TYPE = "*/*"
   }
 }
