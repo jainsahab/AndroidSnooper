@@ -89,6 +89,7 @@ dependencies {
     testImplementation libs.junit
     testImplementation libs.mockk
     androidTestImplementation libs.androidx.test.runner
+    androidTestImplementation libs.androidx.test.rules
     androidTestImplementation libs.espresso.core
     androidTestImplementation libs.espresso.contrib
     androidTestImplementation libs.espresso.intents
