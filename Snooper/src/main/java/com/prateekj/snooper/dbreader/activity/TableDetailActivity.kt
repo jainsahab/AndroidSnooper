@@ -16,33 +16,35 @@ import com.prateekj.snooper.dbreader.model.Table
 import com.prateekj.snooper.dbreader.view.TableViewCallback
 import com.prateekj.snooper.infra.BackgroundTaskExecutor
 import com.prateekj.snooper.networksnooper.activity.SnooperBaseActivity
-import kotlinx.android.synthetic.main.activity_table_view.*
+import com.prateekj.snooper.databinding.ActivityTableViewBinding
 
 class TableDetailActivity : SnooperBaseActivity(), TableViewCallback {
+  private lateinit var binding: ActivityTableViewBinding
   private lateinit var databaseReader: DatabaseReader
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    setContentView(R.layout.activity_table_view)
+    binding = ActivityTableViewBinding.inflate(layoutInflater)
+    setContentView(binding.root)
     initViews()
     val tableName = intent.getStringExtra(TABLE_NAME)
-    val dbPath = intent.getStringExtra(DatabaseDetailActivity.DB_PATH)
+    val dbPath = intent.getStringExtra(DatabaseDetailActivity.DB_PATH) ?: ""
     val backgroundTaskExecutor = BackgroundTaskExecutor(this)
     databaseReader = DatabaseReader(this, backgroundTaskExecutor, DatabaseDataReader())
     databaseReader.fetchTableContent(this, dbPath, tableName!!)
   }
 
   override fun onTableFetchStarted() {
-    embedded_loader!!.visibility = VISIBLE
+    binding.embeddedLoader.root.visibility = VISIBLE
   }
 
   override fun onTableFetchCompleted(table: Table) {
-    embedded_loader!!.visibility = GONE
+    binding.embeddedLoader.root.visibility = GONE
     updateView(table)
   }
 
   private fun initViews() {
-    setSupportActionBar(toolbar)
+    setSupportActionBar(binding.toolbar)
     supportActionBar!!.setDisplayHomeAsUpEnabled(true)
 
   }
@@ -55,7 +57,7 @@ class TableDetailActivity : SnooperBaseActivity(), TableViewCallback {
   private fun addTableRowsToUi(table: Table) {
     val rows = table.rows!!
     for (i in rows.indices) {
-      table_layout!!.addView(addRowData(rows[i].data, i + 1))
+      binding.tableLayout.addView(addRowData(rows[i].data, i + 1))
     }
   }
 
@@ -72,7 +74,7 @@ class TableDetailActivity : SnooperBaseActivity(), TableViewCallback {
       }
       columnRow.addView(columnView)
     }
-    table_layout!!.addView(columnRow)
+    binding.tableLayout.addView(columnRow)
   }
 
   private fun addRowData(data: List<String>, serialNumber: Int): TableRow {

@@ -28,11 +28,13 @@ import com.prateekj.snooper.networksnooper.model.Bound
 import com.prateekj.snooper.networksnooper.presenter.HttpCallFragmentPresenter
 import com.prateekj.snooper.networksnooper.viewmodel.HttpBodyViewModel
 import com.prateekj.snooper.networksnooper.views.HttpCallBodyView
+import com.prateekj.snooper.databinding.FragmentResponseBodyBinding
 import com.prateekj.snooper.utils.Logger
-import kotlinx.android.synthetic.main.fragment_response_body.*
 import kotlin.math.min
 
 class HttpCallFragment : Fragment(), HttpCallBodyView, OnQueryTextListener, OnScrollChangeListener {
+  private var _binding: FragmentResponseBodyBinding? = null
+  private val binding get() = _binding!!
   private var mode: Int = 0
   private lateinit var viewModel: HttpBodyViewModel
   private var presenter: HttpCallFragmentPresenter? = null
@@ -44,9 +46,9 @@ class HttpCallFragment : Fragment(), HttpCallBodyView, OnQueryTextListener, OnSc
     inflater: LayoutInflater,
     container: ViewGroup?,
     savedInstanceState: Bundle?
-  ): View? {
+  ): View {
     super.onCreateView(inflater, container, savedInstanceState)
-    val view = inflater.inflate(R.layout.fragment_response_body, container, false)
+    _binding = FragmentResponseBodyBinding.inflate(inflater, container, false)
     viewModel = HttpBodyViewModel()
     val repo = SnooperRepo(activity!!)
     val httpCallId = arguments!!.getLong(HTTP_CALL_ID)
@@ -60,14 +62,19 @@ class HttpCallFragment : Fragment(), HttpCallBodyView, OnQueryTextListener, OnSc
       taskExecutor
     )
     setHasOptionsMenu(true)
-    return view
+    return binding.root
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
     changeLoaderVisibility(View.VISIBLE)
     presenter!!.init(viewModel, mode)
-    scrollView!!.setOnScrollChangeListener(this)
+    binding.scrollView.setOnScrollChangeListener(this)
+  }
+
+  override fun onDestroyView() {
+    super.onDestroyView()
+    _binding = null
   }
 
   override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -79,12 +86,12 @@ class HttpCallFragment : Fragment(), HttpCallBodyView, OnQueryTextListener, OnSc
 
   override fun onFormattingDone() {
     val spannableStringBuilder = SpannableStringBuilder(viewModel.formattedBody)
-    payload_text!!.setText(spannableStringBuilder, SPANNABLE)
+    binding.payloadText.setText(spannableStringBuilder, SPANNABLE)
     changeLoaderVisibility(GONE)
   }
 
   private fun changeLoaderVisibility(visible: Int) {
-    embedded_loader.visibility = visible
+    binding.embeddedLoader.root.visibility = visible
   }
 
   override fun highlightBounds(bounds: List<Bound>) {
@@ -100,7 +107,7 @@ class HttpCallFragment : Fragment(), HttpCallBodyView, OnQueryTextListener, OnSc
   }
 
   override fun removeOldHighlightedSpans() {
-    val spannableString = payload_text!!.text as Spannable
+    val spannableString = binding.payloadText.text as Spannable
     val backgroundSpans =
       spannableString.getSpans(0, spannableString.length, BackgroundColorSpan::class.java)
     for (span in backgroundSpans) {
@@ -109,7 +116,7 @@ class HttpCallFragment : Fragment(), HttpCallBodyView, OnQueryTextListener, OnSc
   }
 
   private fun scrollTillYOffset(yOffset: Int) {
-    scrollView!!.post { scrollView!!.scrollTo(0, yOffset) }
+    binding.scrollView.post { binding.scrollView.scrollTo(0, yOffset) }
   }
 
   override fun onQueryTextSubmit(query: String): Boolean {
@@ -142,16 +149,16 @@ class HttpCallFragment : Fragment(), HttpCallBodyView, OnQueryTextListener, OnSc
 
   private fun getYthPositionOfBoundInBody(bound: Bound): Int {
     val lineNumber = getLineNumber(bound.left)
-    return payload_text!!.layout.getLineTop(lineNumber)
+    return binding.payloadText.layout.getLineTop(lineNumber)
   }
 
   private fun getLineNumber(indexOfFirstOccurrenceWord: Int): Int {
-    return payload_text!!.layout.getLineForOffset(indexOfFirstOccurrenceWord)
+    return binding.payloadText.layout.getLineForOffset(indexOfFirstOccurrenceWord)
   }
 
   private fun highlightStringFromBounds(bounds: List<Bound>) {
-    val text = payload_text!!.text as Spannable
-    payload_text!!.postDelayed(getHighlightAction(text, bounds), 5)
+    val text = binding.payloadText.text as Spannable
+    binding.payloadText.postDelayed(getHighlightAction(text, bounds), 5)
   }
 
   private fun getHighlightAction(text: Spannable, boundsCurrentSet: List<Bound>): Runnable {
