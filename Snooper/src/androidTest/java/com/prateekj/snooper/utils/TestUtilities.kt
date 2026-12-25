@@ -19,7 +19,7 @@ object TestUtilities {
   fun readFrom(assetFileName: String): String {
     val inputStream = readFileAsStream(assetFileName)
     val bufferedReader = BufferedReader(InputStreamReader(inputStream))
-    return bufferedReader.use { it.readText() }
+    return bufferedReader.use { it.readText() }.replace("\r\n", "\n")
   }
 
   fun getDate(year: Int, month: Int, day: Int): Date {
