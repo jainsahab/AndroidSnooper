@@ -50,10 +50,10 @@ class HttpCallFragment : Fragment(), HttpCallBodyView, OnQueryTextListener, OnSc
     super.onCreateView(inflater, container, savedInstanceState)
     _binding = FragmentResponseBodyBinding.inflate(inflater, container, false)
     viewModel = HttpBodyViewModel()
-    val repo = SnooperRepo(activity!!)
-    val httpCallId = arguments!!.getLong(HTTP_CALL_ID)
-    mode = arguments!!.getInt(HTTP_CALL_MODE)
-    val taskExecutor = BackgroundTaskExecutor(this.activity!!)
+    val repo = SnooperRepo(requireActivity())
+    val httpCallId = requireArguments().getLong(HTTP_CALL_ID)
+    mode = requireArguments().getInt(HTTP_CALL_MODE)
+    val taskExecutor = BackgroundTaskExecutor(requireActivity())
     presenter = HttpCallFragmentPresenter(
       repo,
       httpCallId,

@@ -6,6 +6,11 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import com.google.android.material.appbar.AppBarLayout
 import com.prateekj.snooper.AndroidSnooper
 import com.prateekj.snooper.okhttp.SnooperInterceptor
 import com.github.jainsahab.databinding.ActivityMainBinding
@@ -63,6 +68,27 @@ class MainActivity : AppCompatActivity() {
     binding = ActivityMainBinding.inflate(layoutInflater)
     setContentView(binding.root)
     setSupportActionBar(binding.toolbar)
+    val controller = WindowInsetsControllerCompat(window, window.decorView)
+    controller.isAppearanceLightStatusBars = false
+    controller.isAppearanceLightNavigationBars = true
+    val contentView = findViewById<View>(android.R.id.content)
+    val appBar = binding.toolbar.parent as AppBarLayout
+    appBar.setBackgroundColor(ContextCompat.getColor(this, R.color.colorPrimary))
+    val initialAppBarPaddingTop = appBar.paddingTop
+    ViewCompat.setOnApplyWindowInsetsListener(contentView) { view, windowInsets ->
+      val insets = windowInsets.getInsets(
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+      )
+      appBar.setPadding(
+        appBar.paddingLeft,
+        initialAppBarPaddingTop + insets.top,
+        appBar.paddingRight,
+        appBar.paddingBottom
+      )
+      view.setPadding(insets.left, 0, insets.right, insets.bottom)
+      WindowInsetsCompat.CONSUMED
+    }
+    ViewCompat.requestApplyInsets(contentView)
   }
 
   override fun onCreateOptionsMenu(menu: Menu): Boolean {

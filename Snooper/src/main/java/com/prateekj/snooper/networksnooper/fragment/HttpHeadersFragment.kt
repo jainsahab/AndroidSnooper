@@ -21,8 +21,8 @@ class HttpHeadersFragment : Fragment() {
   ): View {
     super.onCreateView(inflater, container, savedInstanceState)
     val binding = FragmentHeadersBinding.inflate(inflater, container, false)
-    val snooperRepo = SnooperRepo(activity!!)
-    val httpCallId = arguments!!.getLong(HTTP_CALL_ID)
+    val snooperRepo = SnooperRepo(requireActivity())
+    val httpCallId = requireArguments().getLong(HTTP_CALL_ID)
     val httpCallRecord = snooperRepo.findById(httpCallId)
     val httpCallViewModel = HttpCallViewModel(httpCallRecord)
     binding.generalDetail.url.text = httpCallViewModel.url
