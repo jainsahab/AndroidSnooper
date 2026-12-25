@@ -30,9 +30,9 @@ class MainActivity : AppCompatActivity() {
   private val requestBody: JSONObject
     get() {
       val postdata = JSONObject()
-        postdata.put("name", "test" + Date().time)
-        postdata.put("job", "Investment manager")
-        postdata.put("age", "23")
+      postdata.put("name", "test" + Date().time)
+      postdata.put("job", "Investment manager")
+      postdata.put("age", "23")
       return postdata
     }
 
