@@ -20,10 +20,11 @@ import com.prateekj.snooper.networksnooper.model.HttpCallRecord
 import com.prateekj.snooper.networksnooper.presenter.HttpCallListPresenter
 import com.prateekj.snooper.networksnooper.presenter.HttpCallListPresenter.Companion.PAGE_SIZE
 import com.prateekj.snooper.networksnooper.views.HttpListView
-import kotlinx.android.synthetic.main.activity_http_call_list.*
+import com.prateekj.snooper.databinding.ActivityHttpCallListBinding
 
 class HttpCallListActivity : SnooperBaseActivity(), HttpListView, NextPageRequestListener {
 
+  private lateinit var binding: ActivityHttpCallListBinding
   private lateinit var presenter: HttpCallListPresenter
   private lateinit var httpCallListAdapter: HttpCallListAdapter
   private lateinit var repo: SnooperRepo
@@ -32,16 +33,17 @@ class HttpCallListActivity : SnooperBaseActivity(), HttpListView, NextPageReques
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    setContentView(R.layout.activity_http_call_list)
-    setSupportActionBar(toolbar)
+    binding = ActivityHttpCallListBinding.inflate(layoutInflater)
+    setContentView(binding.root)
+    setSupportActionBar(binding.toolbar)
     repo = SnooperRepo(this)
     presenter = HttpCallListPresenter(this, repo)
-    list.layoutManager = LinearLayoutManager(this)
+    binding.list.layoutManager = LinearLayoutManager(this)
     val itemDecoration =
       DividerItemDecoration(this, DividerItemDecoration.VERTICAL, R.drawable.grey_divider)
-    list.addItemDecoration(itemDecoration)
-    list.itemAnimator = DefaultItemAnimator()
-    list.setNextPageListener(this)
+    binding.list.addItemDecoration(itemDecoration)
+    binding.list.itemAnimator = DefaultItemAnimator()
+    binding.list.setNextPageListener(this)
     presenter.init()
   }
 
@@ -108,19 +110,19 @@ class HttpCallListActivity : SnooperBaseActivity(), HttpListView, NextPageReques
   override fun initHttpCallRecordList(httpCallRecords: List<HttpCallRecord>) {
     httpCallListAdapter = HttpCallListAdapter(httpCallRecords.toMutableList(), presenter)
     checkIfAllPagesAreLoaded(httpCallRecords)
-    list.adapter = httpCallListAdapter
+    binding.list.adapter = httpCallListAdapter
   }
 
   override fun appendRecordList(httpCallRecords: List<HttpCallRecord>) {
     httpCallListAdapter.appendData(httpCallRecords)
     checkIfAllPagesAreLoaded(httpCallRecords)
-    list.post { httpCallListAdapter.notifyDataSetChanged() }
+    binding.list.post { httpCallListAdapter.notifyDataSetChanged() }
   }
 
   override fun renderNoCallsFoundView() {
     noCallsFound = true
-    http_call_list_container.visibility = GONE
-    no_calls_found_container.visibility = VISIBLE
+    binding.httpCallListContainer.visibility = GONE
+    binding.noCallsFoundContainer.visibility = VISIBLE
   }
 
   override fun requestNextPage() {

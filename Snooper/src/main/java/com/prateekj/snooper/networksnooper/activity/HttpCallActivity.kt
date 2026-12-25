@@ -30,18 +30,20 @@ import com.prateekj.snooper.networksnooper.helper.DataCopyHelper
 import com.prateekj.snooper.networksnooper.helper.HttpCallRenderer
 import com.prateekj.snooper.networksnooper.presenter.HttpCallPresenter
 import com.prateekj.snooper.networksnooper.views.HttpCallView
+import com.prateekj.snooper.databinding.ActivityHttpCallDetailBinding
 import com.prateekj.snooper.utils.FileUtil
-import kotlinx.android.synthetic.main.activity_http_call_detail.*
 import java.io.File
 
 class HttpCallActivity : SnooperBaseActivity(), HttpCallView {
+  private lateinit var binding: ActivityHttpCallDetailBinding
   private var httpCallPresenter: HttpCallPresenter? = null
   private var httpCallRenderer: HttpCallRenderer? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    setContentView(R.layout.activity_http_call_detail)
-    setSupportActionBar(toolbar)
+    binding = ActivityHttpCallDetailBinding.inflate(layoutInflater)
+    setContentView(binding.root)
+    setSupportActionBar(binding.toolbar)
     supportActionBar!!.setDisplayHomeAsUpEnabled(true)
     val httpCallId = intent.getLongExtra(HTTP_CALL_ID, 0)
     val fileUtil = FileUtil()
@@ -63,15 +65,15 @@ class HttpCallActivity : SnooperBaseActivity(), HttpCallView {
 
   private fun setupUi() {
     for (tab in httpCallRenderer!!.getTabs()) {
-      tab_layout.addTab(tab_layout.newTab().setText(tab.tabTitle))
+      binding.tabLayout.addTab(binding.tabLayout.newTab().setText(tab.tabTitle))
     }
-    tab_layout.tabGravity = TabLayout.GRAVITY_FILL
+    binding.tabLayout.tabGravity = TabLayout.GRAVITY_FILL
     val adapter = HttpCallPagerAdapter(supportFragmentManager)
-    pager!!.adapter = adapter
-    pager!!.addOnPageChangeListener(TabLayout.TabLayoutOnPageChangeListener(tab_layout))
-    tab_layout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+    binding.pager.adapter = adapter
+    binding.pager.addOnPageChangeListener(TabLayout.TabLayoutOnPageChangeListener(binding.tabLayout))
+    binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
       override fun onTabSelected(tab: Tab) {
-        pager!!.currentItem = tab.position
+        binding.pager.currentItem = tab.position
       }
 
       override fun onTabUnselected(tab: Tab) {
@@ -91,7 +93,7 @@ class HttpCallActivity : SnooperBaseActivity(), HttpCallView {
 
   override fun onOptionsItemSelected(item: MenuItem): Boolean {
     if (item.itemId == R.id.copy_menu) {
-      val currentTab = httpCallRenderer!!.getTabs()[pager!!.currentItem]
+      val currentTab = httpCallRenderer!!.getTabs()[binding.pager.currentItem]
       httpCallPresenter!!.copyHttpCallBody(currentTab)
       return true
     } else if (item.itemId == R.id.share_menu) {

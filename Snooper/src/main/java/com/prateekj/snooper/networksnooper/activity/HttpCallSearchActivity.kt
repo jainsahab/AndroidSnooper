@@ -25,27 +25,29 @@ import java.util.ArrayList
 import android.view.View.GONE
 import android.view.View.VISIBLE
 import com.prateekj.snooper.networksnooper.activity.HttpCallActivity.Companion.HTTP_CALL_ID
-import kotlinx.android.synthetic.main.activity_http_call_search.*
+import com.prateekj.snooper.databinding.ActivityHttpCallSearchBinding
 
 class HttpCallSearchActivity : SnooperBaseActivity(), HttpCallSearchView, HttpCallListClickListener,
   SearchView.OnQueryTextListener {
 
+  private lateinit var binding: ActivityHttpCallSearchBinding
   private var httpCallListAdapter: HttpCallListAdapter? = null
   private var httpClassSearchPresenter: HttpClassSearchPresenter? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    setContentView(R.layout.activity_http_call_search)
-    setSupportActionBar(toolbar)
+    binding = ActivityHttpCallSearchBinding.inflate(layoutInflater)
+    setContentView(binding.root)
+    setSupportActionBar(binding.toolbar)
     supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-    searchView.setOnQueryTextListener(this)
-    list!!.layoutManager = LinearLayoutManager(this)
+    binding.searchView.setOnQueryTextListener(this)
+    binding.list.layoutManager = LinearLayoutManager(this)
     val itemDecoration =
       DividerItemDecoration(this, DividerItemDecoration.VERTICAL, R.drawable.grey_divider)
-    list!!.addItemDecoration(itemDecoration)
-    list!!.itemAnimator = DefaultItemAnimator()
+    binding.list.addItemDecoration(itemDecoration)
+    binding.list.itemAnimator = DefaultItemAnimator()
     httpCallListAdapter = HttpCallListAdapter(ArrayList(), this)
-    list!!.adapter = httpCallListAdapter
+    binding.list.adapter = httpCallListAdapter
     httpClassSearchPresenter =
       HttpClassSearchPresenter(SnooperRepo(this), this, BackgroundTaskExecutor(this))
 
@@ -54,25 +56,25 @@ class HttpCallSearchActivity : SnooperBaseActivity(), HttpCallSearchView, HttpCa
   override fun showResults(httpCallRecords: List<HttpCallRecord>) {
     httpCallListAdapter!!.refreshData(httpCallRecords.toMutableList())
     httpCallListAdapter!!.notifyDataSetChanged()
-    list!!.visibility = VISIBLE
+    binding.list.visibility = VISIBLE
   }
 
   override fun showNoResultsFoundMessage(keyword: String) {
-    no_results_found.text = getString(R.string.no_results_found, keyword)
-    no_results_found_container.visibility = VISIBLE
+    binding.noResultsFound.text = getString(R.string.no_results_found, keyword)
+    binding.noResultsFoundContainer.visibility = VISIBLE
   }
 
   override fun hideSearchResultsView() {
-    list!!.visibility = GONE
-    no_results_found_container.visibility = GONE
+    binding.list.visibility = GONE
+    binding.noResultsFoundContainer.visibility = GONE
   }
 
   override fun showLoader() {
-    embedded_loader!!.visibility = VISIBLE
+    binding.embeddedLoader.root.visibility = VISIBLE
   }
 
   override fun hideLoader() {
-    embedded_loader!!.visibility = GONE
+    binding.embeddedLoader.root.visibility = GONE
   }
 
   override fun onClick(httpCall: HttpCallRecord) {

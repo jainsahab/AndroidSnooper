@@ -16,15 +16,17 @@ import com.prateekj.snooper.dbreader.model.Database
 import com.prateekj.snooper.dbreader.view.DbViewCallback
 import com.prateekj.snooper.infra.BackgroundTaskExecutor
 import com.prateekj.snooper.networksnooper.activity.SnooperBaseActivity
-import kotlinx.android.synthetic.main.activity_db_view.*
+import com.prateekj.snooper.databinding.ActivityDbViewBinding
 
 class DatabaseDetailActivity : SnooperBaseActivity(), DbViewCallback, TableEventListener {
+  private lateinit var binding: ActivityDbViewBinding
   private lateinit var databaseReader: DatabaseReader
   private lateinit var dbPath: String
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    setContentView(R.layout.activity_db_view)
+    binding = ActivityDbViewBinding.inflate(layoutInflater)
+    setContentView(binding.root)
     initViews()
     dbPath = intent.getStringExtra(DatabaseListActivity.DB_PATH)
     val dbName = intent.getStringExtra(DB_NAME)
@@ -34,30 +36,30 @@ class DatabaseDetailActivity : SnooperBaseActivity(), DbViewCallback, TableEvent
   }
 
   override fun onDbFetchStarted() {
-    embedded_loader!!.visibility = VISIBLE
+    binding.embeddedLoader.root.visibility = VISIBLE
   }
 
   override fun onDbFetchCompleted(databases: Database) {
-    embedded_loader!!.visibility = GONE
+    binding.embeddedLoader.root.visibility = GONE
     updateDbView(databases)
   }
 
   private fun updateDbView(database: Database) {
-    db_name.text = database.name
-    db_version.text = database.version.toString()
+    binding.dbName.text = database.name
+    binding.dbVersion.text = database.version.toString()
     updateTableList(database.tables!!)
   }
 
   private fun updateTableList(tables: List<String>) {
     val tableAdapter = TableAdapter(tables, this)
     val mLayoutManager = LinearLayoutManager(this)
-    table_list.layoutManager = mLayoutManager
-    table_list.itemAnimator = DefaultItemAnimator()
-    table_list.adapter = tableAdapter
+    binding.tableList.layoutManager = mLayoutManager
+    binding.tableList.itemAnimator = DefaultItemAnimator()
+    binding.tableList.adapter = tableAdapter
   }
 
   private fun initViews() {
-    setSupportActionBar(toolbar)
+    setSupportActionBar(binding.toolbar)
     supportActionBar!!.setDisplayHomeAsUpEnabled(true)
   }
 

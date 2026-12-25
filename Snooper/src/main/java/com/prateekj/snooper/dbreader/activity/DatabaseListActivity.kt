@@ -15,15 +15,17 @@ import com.prateekj.snooper.dbreader.model.Database
 import com.prateekj.snooper.dbreader.view.DbReaderCallback
 import com.prateekj.snooper.infra.BackgroundTaskExecutor
 import com.prateekj.snooper.networksnooper.activity.SnooperBaseActivity
-import kotlinx.android.synthetic.main.activity_db_reader.*
+import com.prateekj.snooper.databinding.ActivityDbReaderBinding
 
 class DatabaseListActivity : SnooperBaseActivity(), DbReaderCallback, DbEventListener {
+  private lateinit var binding: ActivityDbReaderBinding
   private lateinit var adapter: DatabaseAdapter
   private lateinit var databaseReader: DatabaseReader
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    setContentView(R.layout.activity_db_reader)
+    binding = ActivityDbReaderBinding.inflate(layoutInflater)
+    setContentView(binding.root)
     initViews()
 
     val backgroundTaskExecutor = BackgroundTaskExecutor(this)
@@ -32,16 +34,16 @@ class DatabaseListActivity : SnooperBaseActivity(), DbReaderCallback, DbEventLis
   }
 
   override fun onDbFetchStarted() {
-    embedded_loader!!.visibility = VISIBLE
+    binding.embeddedLoader.root.visibility = VISIBLE
   }
 
   override fun onApplicationDbFetchCompleted(databases: List<Database>) {
-    embedded_loader!!.visibility = GONE
+    binding.embeddedLoader.root.visibility = GONE
     adapter = DatabaseAdapter(databases, this)
     val mLayoutManager = LinearLayoutManager(this)
-    db_list.layoutManager = mLayoutManager
-    db_list.itemAnimator = DefaultItemAnimator()
-    db_list.adapter = adapter
+    binding.dbList.layoutManager = mLayoutManager
+    binding.dbList.itemAnimator = DefaultItemAnimator()
+    binding.dbList.adapter = adapter
   }
 
   override fun onDatabaseClick(db: Database) {
@@ -52,7 +54,7 @@ class DatabaseListActivity : SnooperBaseActivity(), DbReaderCallback, DbEventLis
   }
 
   private fun initViews() {
-    setSupportActionBar(toolbar)
+    setSupportActionBar(binding.toolbar)
     supportActionBar!!.setDisplayHomeAsUpEnabled(false)
   }
 

@@ -1,6 +1,5 @@
 apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-android-extensions'
 apply from: '../jacoco.gradle'
 apply from: '../Publish.gradle'
 
@@ -18,6 +17,10 @@ android {
         testInstrumentationRunner "com.prateekj.snooper.SnooperInstrumentationRunner"
         multiDexEnabled true
     }
+    buildFeatures {
+        viewBinding true
+    }
+
     buildTypes {
         release {
             minifyEnabled false

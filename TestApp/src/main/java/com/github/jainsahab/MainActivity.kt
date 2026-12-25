@@ -8,8 +8,7 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.prateekj.snooper.AndroidSnooper
 import com.prateekj.snooper.okhttp.SnooperInterceptor
-import kotlinx.android.synthetic.main.activity_main.*
-import kotlinx.android.synthetic.main.content_main.*
+import com.github.jainsahab.databinding.ActivityMainBinding
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.Interceptor
@@ -25,6 +24,8 @@ import java.util.Date
 
 
 class MainActivity : AppCompatActivity() {
+
+  private lateinit var binding: ActivityMainBinding
 
   private val requestBody: JSONObject
     get() {
@@ -59,8 +60,9 @@ class MainActivity : AppCompatActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     AndroidSnooper.init(application)
     super.onCreate(savedInstanceState)
-    setContentView(R.layout.activity_main)
-    setSupportActionBar(toolbar)
+    binding = ActivityMainBinding.inflate(layoutInflater)
+    setContentView(binding.root)
+    setSupportActionBar(binding.toolbar)
   }
 
   override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -116,7 +118,7 @@ class MainActivity : AppCompatActivity() {
         if (response.isSuccessful) {
           val text = response.body!!.string()
           runOnUiThread {
-            result.text = text
+            binding.contentMain.result.text = text
           }
         }
       }

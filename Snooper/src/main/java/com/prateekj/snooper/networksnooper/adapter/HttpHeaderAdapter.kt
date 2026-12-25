@@ -4,10 +4,9 @@ import android.view.LayoutInflater.from
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
-import com.prateekj.snooper.R
+import com.prateekj.snooper.databinding.HeaderListItemBinding
 import com.prateekj.snooper.networksnooper.model.HttpHeader
 import com.prateekj.snooper.networksnooper.viewmodel.HttpHeaderViewModel
-import kotlinx.android.synthetic.main.header_list_item.view.*
 
 class HttpHeaderAdapter private constructor(headers: List<HttpHeader>) : BaseAdapter() {
 
@@ -32,18 +31,20 @@ class HttpHeaderAdapter private constructor(headers: List<HttpHeader>) : BaseAda
 
   override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
     val viewModel = viewModels[position]
-    val view = convertView ?: newView(parent)
-    return bindView(view, viewModel)
+    val binding = if (convertView == null) {
+      HeaderListItemBinding.inflate(from(parent.context), parent, false).also {
+        it.root.tag = it
+      }
+    } else {
+      convertView.tag as HeaderListItemBinding
+    }
+    return bindView(binding, viewModel)
   }
 
-  private fun newView(parent: ViewGroup): View {
-    return from(parent.context).inflate(R.layout.header_list_item, parent, false)
-  }
-
-  private fun bindView(view: View, viewModel: HttpHeaderViewModel): View {
-    view.header_name.text = viewModel.headerName()
-    view.header_value.text = viewModel.headerValues()
-    return view
+  private fun bindView(binding: HeaderListItemBinding, viewModel: HttpHeaderViewModel): View {
+    binding.headerName.text = viewModel.headerName()
+    binding.headerValue.text = viewModel.headerValues()
+    return binding.root
   }
 
 
