@@ -46,7 +46,7 @@ android {
 
 dependencies {
     implementation project(path: ':Snooper')
-    implementation libs.okhttp.legacy
+    implementation libs.okhttp
     implementation libs.androidx.core.ktx
     testImplementation libs.junit
 }

@@ -39,6 +39,6 @@ android {
 
 dependencies {
     implementation project(path: ':Snooper-No-Op')
-    implementation libs.okhttp.legacy
+    implementation libs.okhttp
     implementation libs.androidx.core.ktx
 }
