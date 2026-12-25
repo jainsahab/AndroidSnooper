@@ -1,19 +1,19 @@
 package com.prateekj.snooper.utils
 
-import android.os.Environment
-
 import java.io.File
-import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.OutputStreamWriter
 
-class FileUtil {
+class FileUtil(private val logDir: File) {
 
   fun createLogFile(content: StringBuilder, fileName: String): String {
     var filePath = ""
     try {
-      val file = File(Environment.getExternalStorageDirectory().toString() + "/" + fileName)
+      if (!logDir.exists()) {
+        logDir.mkdirs()
+      }
+      val file = File(logDir, fileName)
       if (file.exists()) {
         file.delete()
       }
@@ -25,10 +25,8 @@ class FileUtil {
         }
       }
       filePath = file.absolutePath
-    } catch (e: FileNotFoundException) {
-      Logger.e(TAG, "File Not Found Exception occurred while closing the output stream", e)
     } catch (e: IOException) {
-      Logger.e(TAG, "IO Exception occurred while closing the output stream", e)
+      Logger.e(TAG, "IO Exception occurred while creating log file", e)
     }
     return filePath
   }
