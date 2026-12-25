@@ -35,9 +35,9 @@ class MainActivity : AppCompatActivity() {
   private val requestBody: JSONObject
     get() {
       val postdata = JSONObject()
-      postdata.put("name", "test" + Date().time)
-      postdata.put("job", "Investment manager")
-      postdata.put("age", "23")
+      postdata.put("title", "test" + Date().time)
+      postdata.put("body", "Sample post body from Snooper TestApp")
+      postdata.put("userId", 1)
       return postdata
     }
 
@@ -109,7 +109,7 @@ class MainActivity : AppCompatActivity() {
     val request = Request.Builder()
       .addHeader("Accept-Encoding", "identity")
       .addHeader("Content-type", "application/json; charset=utf-8")
-      .url("https://reqres.in/api/users?page=1&per_page=12")
+      .url("https://jsonplaceholder.typicode.com/posts?_limit=12")
       .build()
     executeRequest(request)
   }
@@ -118,7 +118,7 @@ class MainActivity : AppCompatActivity() {
     val request = Request.Builder()
       .addHeader("Accept-Encoding", "identity")
       .addHeader("Content-type", "application/json; charset=utf-8")
-      .url("https://reqres.in/apii/use?page=1&per_page=12")
+      .url("https://jsonplaceholder.typicode.com/posts/999999")
       .build()
     executeRequest(request)
   }
@@ -127,7 +127,7 @@ class MainActivity : AppCompatActivity() {
     val request = Request.Builder()
       .addHeader("Accept-Encoding", "identity")
       .addHeader("Content-type", "application/json; charset=utf-8")
-      .url("https://reqres.in/api/users")
+      .url("https://jsonplaceholder.typicode.com/posts")
       .post(requestBody.toString().toRequestBody("application/json".toMediaTypeOrNull()))
       .build()
     executeRequest(request)
