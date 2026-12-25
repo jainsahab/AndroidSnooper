@@ -111,7 +111,7 @@ class HttpCallActivityTest {
       `is`<String>(readFrom("person_details_formatted_response.json"))
     )
     onView(withId(R.id.search_menu)).perform(click())
-    onView(withId(R.id.search_src_text)).perform(typeText("streetaddress"))
+    onView(withId(androidx.appcompat.R.id.search_src_text)).perform(typeText("streetaddress"))
     onView(allOf<View>(withId(R.id.payload_text), isDisplayed()))
       .check(
         matches(
@@ -128,7 +128,7 @@ class HttpCallActivityTest {
     onView(withId(R.id.copy_menu)).perform(click())
     assertThat(clipBoardText(), `is`<String>(readFrom("person_details_formatted_request.json")))
     onView(withId(R.id.search_menu)).perform(click())
-    onView(withId(R.id.search_src_text)).perform(typeText("delhi"))
+    onView(withId(androidx.appcompat.R.id.search_src_text)).perform(typeText("delhi"))
     onView(allOf<View>(withId(R.id.payload_text), isDisplayed()))
       .check(matches(hasBackgroundSpanOn("Delhi", R.color.snooper_text_highlight_color)))
 
