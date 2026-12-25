@@ -28,7 +28,7 @@ object EspressoIntentMatchers {
         return action == intent.action &&
           mimeType == intent.type &&
           intent.getStringExtra(EXTRA_SUBJECT).equals(extraData, ignoreCase = true) &&
-          uri.path!!.endsWith(fileName)
+          uri?.path?.endsWith(fileName) == true
       }
     }
   }
