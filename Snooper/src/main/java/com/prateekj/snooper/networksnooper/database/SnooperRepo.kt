@@ -36,11 +36,10 @@ import java.util.ArrayList
 
 class SnooperRepo(context: Context) {
 
-  private val dbWriteHelper: SnooperDbHelper = SnooperDbHelper.create(context)
-  private val dbReadHelper: SnooperDbHelper = SnooperDbHelper.create(context)
+  private val dbHelper: SnooperDbHelper = SnooperDbHelper.getInstance(context)
 
   fun save(httpCallRecord: HttpCallRecord): Long {
-    val database = dbWriteHelper.writableDatabase
+    val database = dbHelper.writableDatabase
     val values = ContentValues()
     values.put(COLUMN_URL, httpCallRecord.url)
     values.put(COLUMN_PAYLOAD, httpCallRecord.payload)
@@ -50,15 +49,15 @@ class SnooperRepo(context: Context) {
     values.put(COLUMN_STATUSTEXT, httpCallRecord.statusText)
     values.put(COLUMN_DATE, httpCallRecord.date!!.time)
     values.put(COLUMN_ERROR, httpCallRecord.error)
-    val httpCallRecordId = database.insert(HTTP_CALL_RECORD_TABLE_NAME, null, values)
+    var httpCallRecordId = -1L
+    database.beginTransaction()
     try {
-      database.beginTransaction()
+      httpCallRecordId = database.insert(HTTP_CALL_RECORD_TABLE_NAME, null, values)
       saveHeaders(database, httpCallRecordId, httpCallRecord.requestHeaders!!, "req")
       saveHeaders(database, httpCallRecordId, httpCallRecord.responseHeaders!!, "res")
       database.setTransactionSuccessful()
     } finally {
       database.endTransaction()
-      database.close()
     }
     return httpCallRecordId
   }
@@ -66,29 +65,27 @@ class SnooperRepo(context: Context) {
   fun findAllSortByDate(): List<HttpCallRecord> {
     val httpCallRecords = ArrayList<HttpCallRecord>()
     val cursorParser = HttpCallRecordCursorParser()
-    val database = dbReadHelper.readableDatabase
-    val cursor = database.rawQuery(HTTP_CALL_RECORD_GET_SORT_BY_DATE, null)
-    while (cursor.moveToNext()) {
-      httpCallRecords.add(cursorParser.parse(cursor))
+    val database = dbHelper.readableDatabase
+    database.rawQuery(HTTP_CALL_RECORD_GET_SORT_BY_DATE, null).use { cursor ->
+      while (cursor.moveToNext()) {
+        httpCallRecords.add(cursorParser.parse(cursor))
+      }
     }
-    cursor.close()
-    database.close()
     return httpCallRecords
   }
 
   fun searchHttpRecord(text: String): List<HttpCallRecord> {
     val httpCallRecords = ArrayList<HttpCallRecord>()
     val cursorParser = HttpCallRecordCursorParser()
-    val database = dbReadHelper.readableDatabase
-    val cursor = database.rawQuery(
+    val database = dbHelper.readableDatabase
+    database.rawQuery(
       HTTP_CALL_RECORD_SEARCH,
       arrayOf(likeParam(text), likeParam(text), likeParam(text), likeParam(text))
-    )
-    while (cursor.moveToNext()) {
-      httpCallRecords.add(cursorParser.parse(cursor))
+    ).use { cursor ->
+      while (cursor.moveToNext()) {
+        httpCallRecords.add(cursorParser.parse(cursor))
+      }
     }
-    cursor.close()
-    database.close()
     return httpCallRecords
   }
 
@@ -100,9 +97,8 @@ class SnooperRepo(context: Context) {
   fun findAllSortByDateAfter(id: Long, pageSize: Int): MutableList<HttpCallRecord> {
     val httpCallRecords = ArrayList<HttpCallRecord>()
     val cursorParser = HttpCallRecordCursorParser()
-    val database = dbReadHelper.readableDatabase
-    val cursor: Cursor
-    cursor = if (id == -1L) {
+    val database = dbHelper.readableDatabase
+    val cursor: Cursor = if (id == -1L) {
       database.rawQuery(
         HTTP_CALL_RECORD_GET_SORT_BY_DATE_WITH_SIZE,
         arrayOf(pageSize.toString())
@@ -113,37 +109,38 @@ class SnooperRepo(context: Context) {
         arrayOf(id.toString(), pageSize.toString())
       )
     }
-    while (cursor.moveToNext()) {
-      httpCallRecords.add(cursorParser.parse(cursor))
+    cursor.use {
+      while (it.moveToNext()) {
+        httpCallRecords.add(cursorParser.parse(it))
+      }
     }
-    cursor.close()
-    database.close()
     return httpCallRecords
   }
 
 
   fun findById(id: Long): HttpCallRecord {
-    val database = dbReadHelper.readableDatabase
+    val database = dbHelper.readableDatabase
     val cursorParser = HttpCallRecordCursorParser()
-    val cursor =
-      database.rawQuery(HTTP_CALL_RECORD_GET_BY_ID, arrayOf(java.lang.Long.toString(id)))
-    cursor.moveToNext()
-    val httpCallRecord = cursorParser.parse(cursor)
+    val httpCallRecord = database.rawQuery(
+      HTTP_CALL_RECORD_GET_BY_ID,
+      arrayOf(id.toString())
+    ).use { cursor ->
+      cursor.moveToNext()
+      cursorParser.parse(cursor)
+    }
     httpCallRecord.requestHeaders = findHeader(database, httpCallRecord.id, "req")
     httpCallRecord.responseHeaders = findHeader(database, httpCallRecord.id, "res")
-    database.close()
     return httpCallRecord
   }
 
   fun deleteAll() {
-    val database = dbWriteHelper.writableDatabase
+    val database = dbHelper.writableDatabase
+    database.beginTransaction()
     try {
-      database.beginTransaction()
       database.delete(HTTP_CALL_RECORD_TABLE_NAME, null, null)
       database.setTransactionSuccessful()
     } finally {
       database.endTransaction()
-      database.close()
     }
   }
 
@@ -154,30 +151,30 @@ class SnooperRepo(context: Context) {
   ): List<HttpHeader> {
     val httpHeaders = ArrayList<HttpHeader>()
     val cursorParser = HttpHeaderCursorParser()
-    val cursor = database.rawQuery(
+    database.rawQuery(
       HTTP_HEADER_GET_BY_CALL_ID,
       arrayOf(callId.toString(), headerType)
-    )
-    while (cursor.moveToNext()) {
-      val httpHeader = cursorParser.parse(cursor)
-      httpHeader.values = findHeaderValue(database, httpHeader.id)
-      httpHeaders.add(httpHeader)
+    ).use { cursor ->
+      while (cursor.moveToNext()) {
+        val httpHeader = cursorParser.parse(cursor)
+        httpHeader.values = findHeaderValue(database, httpHeader.id)
+        httpHeaders.add(httpHeader)
+      }
     }
-    cursor.close()
     return httpHeaders
   }
 
   private fun findHeaderValue(database: SQLiteDatabase, headerId: Int): List<HttpHeaderValue> {
     val httpHeaderValues = ArrayList<HttpHeaderValue>()
     val cursorParser = HttpHeaderValueCursorParser()
-    val cursor = database.rawQuery(
+    database.rawQuery(
       HTTP_HEADER_VALUE_GET_BY_HEADER_ID,
-      arrayOf(Integer.toString(headerId))
-    )
-    while (cursor.moveToNext()) {
-      httpHeaderValues.add(cursorParser.parse(cursor))
+      arrayOf(headerId.toString())
+    ).use { cursor ->
+      while (cursor.moveToNext()) {
+        httpHeaderValues.add(cursorParser.parse(cursor))
+      }
     }
-    cursor.close()
     return httpHeaderValues
   }
 

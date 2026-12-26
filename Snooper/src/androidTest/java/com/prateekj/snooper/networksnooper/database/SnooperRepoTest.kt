@@ -20,6 +20,10 @@ import java.util.Calendar.DATE
 import java.util.Calendar.DAY_OF_MONTH
 import java.util.Calendar.YEAR
 import java.util.Date
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 class SnooperRepoTest {
 
@@ -239,6 +243,47 @@ class SnooperRepoTest {
 
     val httpCalls = repo.findAllSortByDate()
     assertThat(httpCalls.size, `is`(0))
+  }
+
+  @Test
+  fun shouldHandleConcurrentWritesAndReadsSafely() {
+    val context = getInstrumentation().targetContext
+    val threadCount = 4
+    val writesPerThread = 10
+    val latch = CountDownLatch(threadCount)
+    val errorRef = AtomicReference<Throwable?>(null)
+    val executor = Executors.newFixedThreadPool(threadCount)
+
+    for (t in 0 until threadCount) {
+      executor.execute {
+        try {
+          val threadRepo = SnooperRepo(context)
+          for (i in 0 until writesPerThread) {
+            val call = HttpCall.Builder()
+              .withUrl("https://example.com/t$t/$i")
+              .withMethod("GET")
+              .withStatusCode(200)
+              .withRequestHeaders(getRequestHeaders())
+              .withResponseHeaders(getResponseHeaders())
+              .build()
+            val id = threadRepo.save(HttpCallRecord.from(call))
+            threadRepo.findById(id)
+            threadRepo.findAllSortByDateAfter(-1, 10)
+          }
+        } catch (e: Throwable) {
+          errorRef.compareAndSet(null, e)
+        } finally {
+          latch.countDown()
+        }
+      }
+    }
+
+    assertThat(latch.await(15, TimeUnit.SECONDS), `is`(true))
+    executor.shutdown()
+    if (errorRef.get() != null) {
+      throw AssertionError("Concurrent DB access failed", errorRef.get())
+    }
+    assertThat(repo.findAllSortByDate().size, `is`(threadCount * writesPerThread))
   }
 
   private fun saveCalls(number: Int) {
