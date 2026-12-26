@@ -32,7 +32,6 @@ class DataResetRule : TestRule {
           for (table in tableToDelete) {
             database.delete(table, null, null)
           }
-          database.close()
         }
       }
     }
