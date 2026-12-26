@@ -44,7 +44,9 @@ class AccordionView : LinearLayout {
 
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
-    initViews()
+    if (headerView == null) {
+      initViews()
+    }
   }
 
   fun onStateChange() {

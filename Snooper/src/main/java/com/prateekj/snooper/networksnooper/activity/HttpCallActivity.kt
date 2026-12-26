@@ -14,10 +14,9 @@ import android.view.MenuItem
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentManager
-import androidx.fragment.app.FragmentStatePagerAdapter
+import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayout
-import com.google.android.material.tabs.TabLayout.Tab
+import com.google.android.material.tabs.TabLayoutMediator
 import com.prateekj.snooper.R
 import com.prateekj.snooper.formatter.ResponseFormatterFactory
 import com.prateekj.snooper.infra.BackgroundTaskExecutor
@@ -62,26 +61,12 @@ class HttpCallActivity : SnooperBaseActivity(), HttpCallView {
   }
 
   private fun setupUi() {
-    for (tab in httpCallRenderer!!.getTabs()) {
-      binding.tabLayout.addTab(binding.tabLayout.newTab().setText(tab.tabTitle))
-    }
+    val tabs = httpCallRenderer!!.getTabs()
     binding.tabLayout.tabGravity = TabLayout.GRAVITY_FILL
-    val adapter = HttpCallPagerAdapter(supportFragmentManager)
-    binding.pager.adapter = adapter
-    binding.pager.addOnPageChangeListener(TabLayout.TabLayoutOnPageChangeListener(binding.tabLayout))
-    binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-      override fun onTabSelected(tab: Tab) {
-        binding.pager.currentItem = tab.position
-      }
-
-      override fun onTabUnselected(tab: Tab) {
-
-      }
-
-      override fun onTabReselected(tab: Tab) {
-
-      }
-    })
+    binding.pager.adapter = HttpCallPagerAdapter()
+    TabLayoutMediator(binding.tabLayout, binding.pager) { tab, position ->
+      tab.setText(tabs[position].tabTitle)
+    }.attach()
   }
 
   override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -129,40 +114,40 @@ class HttpCallActivity : SnooperBaseActivity(), HttpCallView {
 
   override fun getResponseBodyFragment(): Fragment {
     val fragment = HttpCallFragment()
-    val extras = intent.extras
-    extras!!.putInt(HTTP_CALL_MODE, RESPONSE_MODE)
+    val extras = Bundle(intent.extras)
+    extras.putInt(HTTP_CALL_MODE, RESPONSE_MODE)
     fragment.arguments = extras
     return fragment
   }
 
   override fun getRequestBodyFragment(): Fragment {
     val fragment = HttpCallFragment()
-    val extras = intent.extras
-    extras!!.putInt(HTTP_CALL_MODE, REQUEST_MODE)
+    val extras = Bundle(intent.extras)
+    extras.putInt(HTTP_CALL_MODE, REQUEST_MODE)
     fragment.arguments = extras
     return fragment
   }
 
   override fun getHeadersFragment(): Fragment {
     val fragment = HttpHeadersFragment()
-    fragment.arguments = intent.extras
+    fragment.arguments = Bundle(intent.extras)
     return fragment
   }
 
   override fun getExceptionFragment(): Fragment {
     val fragment = HttpCallFragment()
-    val extras = intent.extras
-    extras!!.putInt(HTTP_CALL_MODE, ERROR_MODE)
+    val extras = Bundle(intent.extras)
+    extras.putInt(HTTP_CALL_MODE, ERROR_MODE)
     fragment.arguments = extras
     return fragment
   }
 
-  private inner class HttpCallPagerAdapter(fm: FragmentManager) : FragmentStatePagerAdapter(fm) {
-    override fun getItem(position: Int): Fragment {
+  private inner class HttpCallPagerAdapter : FragmentStateAdapter(this) {
+    override fun createFragment(position: Int): Fragment {
       return httpCallRenderer!!.getFragment(position)
     }
 
-    override fun getCount(): Int {
+    override fun getItemCount(): Int {
       return httpCallRenderer!!.getTabs().size
     }
   }
