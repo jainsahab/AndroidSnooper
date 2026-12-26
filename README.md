@@ -7,7 +7,7 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE.txt)
 
 ## Introduction
-Android Snooper is a lightweight in-app debugging library for Android (inspired by iOS [FLEX](https://github.com/Flipboard/FLEX)). Simply shake your device while running a debug/QA build to inspect your app's **HTTP Network History** — view all intercepted HTTP requests, responses, headers, and errors, with JSON/XML formatting, search, clipboard copy, and log sharing (uses app-private `cacheDir` via `FileProvider` — no storage permissions required).
+Android Snooper is a lightweight in-app debugging library for Android (inspired by iOS [FLEX](https://github.com/Flipboard/FLEX)). Shake your device while running a debug/QA build to inspect your app's **HTTP Network History**, including intercepted requests, responses, headers, and errors, with JSON/XML formatting, search, clipboard copy, and log sharing (using app-private `cacheDir` via `FileProvider`, with no storage permissions required).
 
 ![Snooper](assets/snooper_demo.gif)
 
