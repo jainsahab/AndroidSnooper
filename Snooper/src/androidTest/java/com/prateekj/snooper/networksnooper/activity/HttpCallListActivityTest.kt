@@ -20,6 +20,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+import com.prateekj.snooper.AndroidSnooper
 import com.prateekj.snooper.R
 import com.prateekj.snooper.networksnooper.database.SnooperRepo
 import com.prateekj.snooper.networksnooper.model.HttpCall
@@ -107,6 +108,18 @@ class HttpCallListActivityTest {
     onView(withId(R.id.delete_records_menu)).check(doesNotExist())
 
     onView(withText(R.string.done)).perform(click())
+    assertTrue(activityRule.activity.isFinishing)
+  }
+
+  @Test
+  fun shouldFinishActivityWhenSnooperFlowEnds() {
+    activityRule.launchActivity(null)
+
+    onView(withText(R.string.title_activity_http_call_list)).check(matches(isDisplayed()))
+    getInstrumentation().runOnMainSync {
+      AndroidSnooper.instance.endSnooperFlow()
+    }
+
     assertTrue(activityRule.activity.isFinishing)
   }
 

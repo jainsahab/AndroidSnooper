@@ -1,10 +1,5 @@
 package com.prateekj.snooper.networksnooper.activity
 
-import android.app.Activity
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
@@ -14,22 +9,21 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.android.material.appbar.AppBarLayout
 import com.prateekj.snooper.R
-
 import com.prateekj.snooper.infra.AppPermissionChecker
-
-import com.prateekj.snooper.AndroidSnooper.Companion.ACTION_END_SNOOPER_FLOW
+import com.prateekj.snooper.infra.SnooperFlowEventBus
+import com.prateekj.snooper.infra.SnooperFlowEventBus.EndSnooperFlowListener
 
 abstract class SnooperBaseActivity : AppCompatActivity() {
 
-  private lateinit var receiver: BroadcastReceiver
+  private val endSnooperFlowListener = EndSnooperFlowListener {
+    ActivityCompat.finishAffinity(this)
+  }
   protected lateinit var appPermissionChecker: AppPermissionChecker
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    receiver = finishActivityReceiver(this)
     appPermissionChecker = AppPermissionChecker(this)
   }
 
@@ -73,13 +67,12 @@ abstract class SnooperBaseActivity : AppCompatActivity() {
 
   override fun onResume() {
     super.onResume()
-    LocalBroadcastManager.getInstance(this)
-      .registerReceiver(receiver, IntentFilter(ACTION_END_SNOOPER_FLOW))
+    SnooperFlowEventBus.register(endSnooperFlowListener)
   }
 
   override fun onPause() {
     super.onPause()
-    LocalBroadcastManager.getInstance(this).unregisterReceiver(receiver)
+    SnooperFlowEventBus.unregister(endSnooperFlowListener)
   }
 
   override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -97,13 +90,5 @@ abstract class SnooperBaseActivity : AppCompatActivity() {
   ) {
     super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     appPermissionChecker.handlePermissionResult(requestCode, permissions, grantResults)
-  }
-
-  private fun finishActivityReceiver(activity: Activity): BroadcastReceiver {
-    return object : BroadcastReceiver() {
-      override fun onReceive(context: Context, intent: Intent) {
-        ActivityCompat.finishAffinity(activity)
-      }
-    }
   }
 }

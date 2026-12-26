@@ -82,7 +82,6 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation libs.material
     implementation libs.androidx.appcompat
-    implementation libs.androidx.localbroadcastmanager
     implementation libs.androidx.recyclerview
     implementation libs.androidx.cardview
     implementation libs.androidx.core.ktx
