@@ -1,75 +1,99 @@
 # Android Snooper
 
-![Build Status](https://github.com/jainsahab/AndroidSnooper/workflows/AndroidSnooper%20CI/badge.svg?branch=master&event=push)[![codecov](https://codecov.io/gh/jainsahab/AndroidSnooper/branch/master/graph/badge.svg)](https://codecov.io/gh/jainsahab/AndroidSnooper)[![Maven Central](https://img.shields.io/maven-central/v/com.github.jainsahab/Snooper.svg)](https://mvnrepository.com/artifact/com.github.jainsahab/Snooper)[![BCH compliance](https://bettercodehub.com/edge/badge/jainsahab/AndroidSnooper?branch=master)](https://bettercodehub.com/)[![HitCount](http://hits.dwyl.com/jainsahab/AndroidSnooper.svg)](http://hits.dwyl.com/jainsahab/AndroidSnooper)
-
+[![Build Status](https://github.com/jainsahab/AndroidSnooper/actions/workflows/workflow.yml/badge.svg?branch=master)](https://github.com/jainsahab/AndroidSnooper/actions/workflows/workflow.yml)
+[![codecov](https://codecov.io/gh/jainsahab/AndroidSnooper/branch/master/graph/badge.svg)](https://codecov.io/gh/jainsahab/AndroidSnooper)
+[![Maven Central](https://img.shields.io/maven-central/v/com.github.jainsahab/Snooper.svg)](https://central.sonatype.com/artifact/com.github.jainsahab/Snooper)
+[![API](https://img.shields.io/badge/API-21%2B-brightgreen.svg)](https://android-arsenal.com/api?level=21)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE.txt)
 
 ## Introduction
-Android Snooper is a library which helps in debugging issues while running the applications on android devices. One of the basic features provided includes HTTP inspection, which observes all the HTTP calls made by the app. When the device is shaked, history of all the HTTP requests is presented with their responses and allows search, copy and sharing of the request/response. This library is inspired by the `Network Request History` feature of [FLEX](https://github.com/Flipboard/FLEX) app for iOS.
+Android Snooper is a lightweight in-app debugging library for Android (inspired by iOS [FLEX](https://github.com/Flipboard/FLEX)). Simply shake your device while running a debug/QA build to inspect your app's **HTTP Network History** — view all intercepted HTTP requests, responses, headers, and errors, with JSON/XML formatting, search, clipboard copy, and log sharing (uses app-private `cacheDir` via `FileProvider` — no storage permissions required).
 
 ![Snooper](assets/snooper_demo.gif)
 
-## How to use?
-Android Snooper works on the [interceptor pattern](https://en.wikipedia.org/wiki/Interceptor_pattern) which is supported by almost every HTTP client. All you need to do is initialize Android Snooper using `AndroidSnooper.init(this);` statement in your Application class and set an instance of `SnooperInterceptor` to the list of your network interceptors.
-As of now Snooper supports the interceptors for the following libraries:
-
-* [Spring Android Rest Template](http://projects.spring.io/spring-android/)
-* [Square's OkHttp Client](https://github.com/square/okhttp)
-
-Didn't get your HTTP client's name in the list? No worries, You can still write your own implementation by using `Android Snooper's` core module and let Android Snooper know about the request being made. Below is given a dummy implementation.
-```java
-    AndroidSnooper androidSnooper = AndroidSnooper.getInstance();
-    HttpCall httpCall = new HttpCall.Builder()
-      .withUrl(httpRequest.getUrl())
-      .withPayload(httpRequest.getRequestPayload())
-      .withMethod(httpRequest.getMethod())
-      .withResponseBody(httpResponse.getResponseBody())
-      .withStatusCode(httpResponse.getRawStatusCode())
-      .withStatusText(httpResponse.getStatusCode())
-      .withRequestHeaders(httpRequest.getHeaders())
-      .withResponseHeaders(httpResponse.getHeaders())
-      .build();
-    androidSnooper.record(httpCall);
-```
-The above implementation ought to be part of your custom interceptor where you will have access to the required `Request` and `Response` object to jot down the required data for Android Snooper to work properly.
-
-**Warning:** Android Snooper records each and every HTTP call intercepted by it. The sole purpose of Android snooper is to help in *debugging*, hence **only Debug or QA builds** are the perfect candidates for integrating the library. Sensitive information such as **Auth Tokens**, **Headers**, etc are not supposed to be exposed and hence production apps should not integrate the library.
+## Requirements
+- Android **API 21+** (Android 5.0+)
+- **AndroidX**
+- **OkHttp 4.x** (when using `Snooper-Okhttp`)
 
 ## Integration
+Add `mavenCentral()` to your repositories and include the full artifacts in `debugImplementation` and the `-No-Op` stubs in `releaseImplementation` so production builds ship zero debugging code:
+
+### Gradle (Groovy)
 ```groovy
-    repositories {
-        mavenCentral()
-    }
+repositories {
+    mavenCentral()
+}
 
-    // when using Android Snooper's core module
-    compile ('com.github.jainsahab:Snooper:1.5.5@aar'){
-      transitive = true
-    }
+dependencies {
+    // OkHttp interceptor + core UI (recommended)
+    debugImplementation 'com.github.jainsahab:Snooper-Okhttp:2.0.0'
+    releaseImplementation 'com.github.jainsahab:Snooper-Okhttp-No-Op:2.0.0'
 
-    // Android Snooper library for "Spring Android Rest Template"
-    compile ('com.github.jainsahab:Snooper-Spring:1.5.5@aar'){
-      transitive = true
-    }
-    
-    // Android Snooper library for "Square's Okhttp"
-    compile ('com.github.jainsahab:Snooper-Okhttp:1.5.5@aar'){
-      transitive = true
-    }
+    // Or core module only (when writing a custom HTTP client interceptor)
+    // debugImplementation 'com.github.jainsahab:Snooper:2.0.0'
+    // releaseImplementation 'com.github.jainsahab:Snooper-No-Op:2.0.0'
+}
 ```
-Snapshot versions are available in [Sonatype's snapshots repository](https://oss.sonatype.org/content/repositories/snapshots).
+
+### Gradle (Kotlin DSL)
+```kotlin
+dependencies {
+    debugImplementation("com.github.jainsahab:Snooper-Okhttp:2.0.0")
+    releaseImplementation("com.github.jainsahab:Snooper-Okhttp-No-Op:2.0.0")
+}
+```
+
+> **Warning:** Android Snooper records every HTTP call intercepted by it, including headers and payloads. Only include the real artifacts in **Debug or QA builds**, and always use the `-No-Op` artifacts for **Release/Production builds**.
+
+## How to Use
+
+### 1. Initialize in your `Application` class
+```kotlin
+class MyApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        AndroidSnooper.init(this)
+    }
+}
+```
+
+### 2. Attach `SnooperInterceptor` to OkHttp
+```kotlin
+val okHttpClient = OkHttpClient.Builder()
+    .addInterceptor(SnooperInterceptor())
+    .build()
+```
+
+### 3. Custom HTTP Client (Core Module)
+Using another HTTP client? Use the core `Snooper` module and record calls from your own interceptor:
+```kotlin
+val httpCall = HttpCall.Builder()
+    .withUrl(requestUrl)
+    .withMethod(requestMethod)
+    .withPayload(requestBody)
+    .withRequestHeaders(requestHeaders)
+    .withResponseBody(responseBody)
+    .withStatusCode(statusCode)
+    .withStatusText(statusMessage)
+    .withResponseHeaders(responseHeaders)
+    .build()
+
+AndroidSnooper.instance.record(httpCall)
+```
+
+Shake the device once to open Android Snooper, and shake again to close it.
 
 ## Contributing
-If you would like to contribute code to `AndroidSnooper` you can do so by forking the repository and create a Pull request. You can also create an Issue to report bugs or features that you want to see in `AndroidSnooper` library.
+Contributions are welcome! Feel free to fork the repository and open a Pull Request, or check the [Project Roadmap](https://github.com/jainsahab/AndroidSnooper/projects) and open Issues to pick up a task.
 
 ## Attributions
 This library uses:
-* Icons made by [Madebyoliver](http://www.flaticon.com/authors/madebyoliver), [Freepik](http://www.freepik.com) and [Gregor Cresnar](http://www.flaticon.com/authors/gregor-cresnar) from [www.flaticon.com](http://www.flaticon.com) is licensed by <a href="http://creativecommons.org/licenses/by/3.0/" title="Creative Commons BY 3.0" target="_blank">CC 3.0 BY</a>.
+- Icons made by [Madebyoliver](http://www.flaticon.com/authors/madebyoliver), [Freepik](http://www.freepik.com), and [Gregor Cresnar](http://www.flaticon.com/authors/gregor-cresnar) from [www.flaticon.com](http://www.flaticon.com), licensed under [CC 3.0 BY](http://creativecommons.org/licenses/by/3.0/).
 
-
-LICENSE
--------
-
-```LICENSE
-Copyright (C) 2017 Prateek Jain
+## License
+```text
+Copyright (C) 2017-2026 Prateek Jain
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
